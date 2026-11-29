@@ -20,7 +20,7 @@ input[type=range]{padding:0;accent-color:var(--a);width:100%}input[type=checkbox
 main{max-width:960px;margin:0 auto;padding:6px clamp(12px,3vw,32px) 40px}.view{display:none;animation:in .4s}.view.on{display:block}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 #v-timer{text-align:center}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
 .ring{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:10px auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-circle{fill:none;stroke-width:5}.tr{stroke:rgba(255,255,255,.08)}#pg{stroke:var(--a);stroke-linecap:round;filter:drop-shadow(0 0 8px var(--a));transition:stroke-dashoffset .25s linear}
+circle{fill:none;stroke-width:5}.tr{stroke:rgba(255,255,255,.08)}#pg{stroke:var(--a);stroke-linecap:round;filter:drop-shadow(0 0 calc(6px + var(--b,0)*22px) var(--a));transition:stroke-dashoffset .25s linear}
 .ct{position:absolute;inset:0;display:grid;place-content:center;gap:4px}#tt{font-size:clamp(36px,11vw,62px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#tl{color:var(--a);font-weight:600}
 .mu{color:var(--mu)}small{color:var(--mu)}#dots{display:flex;gap:8px;justify-content:center}#dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15)}#dots i.f{background:var(--a);box-shadow:0 0 10px var(--a)}
 .f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.f input[type=range]{max-width:210px}.f input[type=number]{width:62px}.hms{display:flex;gap:6px}
@@ -50,7 +50,7 @@ body.na *{transition:none!important;animation:none!important}
 <div class="row"><button id="bGo" class="pri big"></button><button id="bRs">Сброс</button><button id="bSk">Пропустить</button></div>
 <div class="row x" id="pre"></div>
 <div class="card x"><div class="f"><span>Цель дня</span><b id="gl"></b></div><div class="bar"><i id="gb"></i></div><small id="sk"></small></div>
-<div class="card x"><div class="row" style="margin-top:0"><button id="bTab">Звук вкладки / системы</button><button id="bMic">Микрофон</button><button id="bOff">Отключить</button></div><small id="ast"></small><div class="row" id="vm"></div></div>
+<div class="card x"><div class="row" style="margin-top:0"><button id="bTab" class="pri">Весь звук компьютера</button><button id="bMic">Микрофон</button><button id="bOff">Отключить</button></div><small id="ast"></small><div class="bar"><i id="mt" style="transition:none"></i></div><small>Для YouTube, Spotify и любых программ: нажмите кнопку → выберите «Весь экран» → включите «Поделиться звуком системы». Для одной вкладки выберите «Вкладка».</small><div class="row" id="vm"></div></div>
 <small class="x">Клавиши: Space — старт/пауза · R — сброс · S — пропуск · F — фокус · A — ambient · V — режим фона · 1–5 — разделы</small>
 </section>
 <section class="view" id="v-tasks"><div class="card"><div class="add"><input id="tn" placeholder="Новая задача…" aria-label="Название задачи"><select id="tp" aria-label="Приоритет"><option value="0">Низкий</option><option value="1" selected>Средний</option><option value="2">Высокий</option></select><input type="date" id="td" aria-label="Дедлайн"><button id="bAdd" class="pri">Добавить</button></div></div>
@@ -72,7 +72,7 @@ let S;try{S=JSON.parse(localStorage.getItem('ritmo'))}catch(e){}S=S||{};
 S.cfg={...D,...S.cfg};S.cfg.d={...D.d,...S.cfg.d};S.tasks=S.tasks||[];S.hist=S.hist||[];S.lv=S.lv||{};
 let T=S.T||{mode:'focus',running:false,end:0,left:S.cfg.d.focus*1e3,total:S.cfg.d.focus*1e3,cycle:1,task:null};
 const save=()=>{S.T=T;try{localStorage.setItem('ritmo',JSON.stringify(S))}catch(e){toast('Не удалось сохранить данные')}};
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),3800)}
+let tt,WL;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),3800)}
 const LBL={focus:'Фокус',short:'Перерыв',long:'Длинный перерыв'},dur=m=>S.cfg.d[m]*1e3,dk=t=>new Date(t).toLocaleDateString('sv'),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 let acc=hex(S.cfg.accent);
 /* ---------- AUDIO ---------- */
@@ -96,7 +96,7 @@ function toggleS(id){if(!ensureAudio())return;SN[id]=!SN[id];G[id].gain.setTarge
 function beep(){if(!S.cfg.beep||!ensureAudio())return;const t=AC.currentTime;[880,1175,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.18;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(S.cfg.avol*.5,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.55)})}
 async function cap(kind){if(!ensureAudio())return;const md=navigator.mediaDevices;
 try{let st;if(kind==='tab'){if(!md||!md.getDisplayMedia)return toast('Ваш браузер не поддерживает захват звука вкладки. Используйте Chrome или Edge на компьютере, микрофон или встроенные звуки.');
-st=await md.getDisplayMedia({video:true,audio:true});if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());return toast('Звук не передан: в окне выбора отметьте «Поделиться звуком вкладки».')}st.getVideoTracks().forEach(t=>t.stop())}
+toast('Выберите «Весь экран» и включите «Поделиться звуком системы»');st=await md.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include'});if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());return toast('Звук не передан: включите «Поделиться звуком системы» (Windows, «Весь экран») или «звуком вкладки». На macOS системный звук недоступен — выберите вкладку.')}st.getVideoTracks().forEach(t=>t.stop())}
 else{if(!md||!md.getUserMedia)return toast('Микрофон недоступен в этом браузере или на этой странице.');st=await md.getUserMedia({audio:true})}
 stopExt();ext=st;extSrc=AC.createMediaStreamSource(st);extSrc.connect(AN);st.getAudioTracks()[0].onended=stopExt;ast();toast('Источник звука подключён')}
 catch(e){toast(e.name==='NotAllowedError'?'Доступ отклонён. Разрешите доступ в окне браузера или настройках сайта.':'Не удалось подключить звук: '+(e.message||e.name))}}
@@ -126,7 +126,7 @@ const c=acc,g=x.createRadialGradient(W/2,H*.9,0,W/2,H*.9,H*(.35+lv.b*.5));g.addC
 P.forEach(p=>{p.y-=dt*p.v*(.04+lv.v*.5);p.p+=dt;if(p.y<-.05){p.y=1.05;p.x=Math.random()}x.beginPath();x.arc((p.x+Math.sin(p.p)*.02*(1+lv.m*3))*W,p.y*H,p.r*dpr*(1+lv.b*1.8),0,6.283);x.fill()})},
 dt=>{const c=acc,cx=W/2,cy=H/2,R=Math.min(W,H)*(.3+lv.b*.45),g=x.createRadialGradient(cx,cy,0,cx,cy,R*1.6);g.addColorStop(0,`rgba(${c},${.18+lv.b*.5})`);g.addColorStop(.5,`rgba(${c},${.05+lv.m*.15})`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H);
 if((beat||tm-lr>3.5)&&rings.length<8){lr=tm;rings.push(0)}x.lineWidth=2*dpr;rings=rings.filter(r=>r<1).map(r=>{x.strokeStyle=`rgba(${c},${(1-r)*.5})`;x.beginPath();x.arc(cx,cy,R*.4+r*Math.max(W,H)*.5,0,6.283);x.stroke();return r+dt*.35})}];
-function loop(n){const dt=Math.min(.05,(n-last)/1e3);last=n;if(!document.hidden){tm+=dt*S.cfg.speed;analyse(dt);x.clearRect(0,0,W,H);const m=S.cfg.vmode;if(m<5)DR[m](dt)}requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.05,(n-last)/1e3);last=n;if(!document.hidden){tm+=dt*S.cfg.speed;analyse(dt);document.documentElement.style.setProperty('--b',lv.b.toFixed(2));$('#mt').style.width=(lv.v*100).toFixed(0)+'%';x.clearRect(0,0,W,H);const m=S.cfg.vmode;if(m<5)DR[m](dt)}requestAnimationFrame(loop)}
 /* ---------- BACKGROUND ---------- */
 const PRE=['radial-gradient(120% 90% at 20% 0%,#1d2a14,#09090b 60%)','radial-gradient(100% 80% at 80% 10%,#10243a,#07070a 65%)','radial-gradient(110% 90% at 50% 100%,#2a1238,#08060b 60%)','linear-gradient(160deg,#1c1c20,#050506)'];
 const idb=(m,k,v)=>new Promise((res,rej)=>{const r=indexedDB.open('ritmo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const s=r.result.transaction('f',m==='get'?'readonly':'readwrite').objectStore('f'),q=m==='get'?s.get(k):m==='put'?s.put(v,k):s.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}});
@@ -136,7 +136,7 @@ function preset(i,keep){S.cfg.bgp=i;const v=$('#bgv');v.pause();v.removeAttribut
 function fmt(ms){let s=Math.ceil(ms/1e3);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return[h,m,s].map(n=>String(n).padStart(2,'0')).join(':')}
 const C=2*Math.PI*124;$('#pg').style.strokeDasharray=C;
 function setMode(m){T.mode=m;T.total=T.left=dur(m);T.running=false;save();render()}
-function start(){if(T.running)return;ensureAudio();if(T.left<=0)T.left=T.total;T.end=Date.now()+T.left;T.running=true;if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});save();render()}
+function start(){if(T.running)return;ensureAudio();if(T.left<=0)T.left=T.total;T.end=Date.now()+T.left;T.running=true;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{WL=l}).catch(()=>{})}catch(e){}if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});save();render()}
 function pause(){if(!T.running)return;T.left=Math.max(0,T.end-Date.now());T.running=false;save();render()}
 const toggle=()=>T.running?pause():start(),reset=()=>{T.running=false;T.left=T.total=dur(T.mode);save();render()},skip=()=>finish(false);
 function finish(rec){const prev=T.mode;if(rec&&prev==='focus'){S.hist.push({t:Date.now(),s:Math.round(T.total/1e3),task:T.task});const k=S.tasks.find(z=>z.id===T.task);if(k)k.p=(k.p||0)+1}
@@ -148,7 +148,7 @@ const mins=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' ч '+m%6
 function streak(m){const g=S.cfg.goal*60;let n=0,i=(m[today()]||0)>=g?0:1;while(i<3650&&(m[dk(Date.now()-i*864e5)]||0)>=g){n++;i++}return n}
 function rTime(){const l=T.running?Math.max(0,T.end-Date.now()):T.left,f=fmt(l);$('#tt').textContent=f;$('#pg').style.strokeDashoffset=C*(1-l/T.total);document.title=f+' · RITMO';
 if(document.body.classList.contains('amb')){$('#ac').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#at').textContent=LBL[T.mode]+' · '+f}}
-function render(){$$('#mc [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===T.mode));$('#tl').textContent=LBL[T.mode]+(T.mode==='focus'?` · цикл ${T.cycle}/${S.cfg.cycles}`:'');
+function render(){if(!T.running&&WL){WL.release().catch(()=>{});WL=null}$$('#mc [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===T.mode));$('#tl').textContent=LBL[T.mode]+(T.mode==='focus'?` · цикл ${T.cycle}/${S.cfg.cycles}`:'');
 $('#bGo').textContent=T.running?'Пауза':T.left===T.total?'Старт':'Продолжить';const k=S.tasks.find(z=>z.id===T.task);$('#tk').textContent=k?'Задача: '+k.t:'Без привязки к задаче';
 const fl=T.mode==='focus'?T.cycle-1:T.mode==='long'?S.cfg.cycles:T.cycle;$('#dots').innerHTML=Array.from({length:S.cfg.cycles},(_,i)=>`<i class="${i<fl?'f':''}"></i>`).join('');
 const m=byDay(),t=m[today()]||0;$('#gl').textContent=mins(t)+' / '+S.cfg.goal+' мин';$('#gb').style.width=Math.min(100,t/(S.cfg.goal*60)*100)+'%';$('#sk').textContent='Серия дней с выполненной целью: '+streak(m);rTime()}
