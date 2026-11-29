@@ -45,7 +45,7 @@ body.na *{transition:none!important;animation:none!important}
 <main>
 <section class="view on" id="v-timer">
 <div class="row x" id="mc"><button data-m="focus">Фокус</button><button data-m="short">Перерыв</button><button data-m="long">Длинный</button></div>
-<div class="ring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle class="tr" cx="140" cy="140" r="124"/><circle id="pg" cx="140" cy="140" r="124"/></svg><div class="ct"><div id="tt" role="timer">00:25:00</div><div id="tl"></div><div id="tk" class="mu"></div></div></div>
+<div class="ring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle class="tr" cx="140" cy="140" r="124"/><circle id="pg" cx="140" cy="140" r="124"/></svg><div class="ct"><div id="tt" role="timer">00:25:00</div><div id="tl"></div><div id="tk" class="mu"></div><small id="np"></small></div></div>
 <div id="dots"></div>
 <div class="row"><button id="bGo" class="pri big"></button><button id="bRs">Сброс</button><button id="bSk">Пропустить</button></div>
 <div class="row x" id="pre"></div>
@@ -56,6 +56,7 @@ body.na *{transition:none!important;animation:none!important}
 <section class="view" id="v-tasks"><div class="card"><div class="add"><input id="tn" placeholder="Новая задача…" aria-label="Название задачи"><select id="tp" aria-label="Приоритет"><option value="0">Низкий</option><option value="1" selected>Средний</option><option value="2">Высокий</option></select><input type="date" id="td" aria-label="Дедлайн"><button id="bAdd" class="pri">Добавить</button></div></div>
 <div class="card"><div class="f"><div id="tf" class="row" style="margin:0"><button data-f="all">Все</button><button data-f="active">Активные</button><button data-f="done">Готовые</button><button data-f="high">Важные</button></div><b id="tc"></b></div><ul id="tl2"></ul></div></section>
 <section class="view" id="v-stats"><div class="g" id="sg2"></div><div class="card"><h3>Последние 14 дней (минуты фокуса)</h3><div id="ch"></div></div><div class="card"><h3>История сессий</h3><ul id="hl"></ul></div></section>
+<section class="view" id="v-music"><div class="card"><div class="f"><b id="mnp">Ничего не играет</b><label class="btn pri">Добавить песни<input type="file" id="fm" accept="audio/*" multiple hidden></label></div><input type="range" id="msk" min="0" max="1" step="any" value="0" aria-label="Перемотка"><div class="f"><small id="mtm">0:00</small><span class="row" style="margin:0"><button id="mpr" aria-label="Предыдущий">⏮</button><button id="mp" class="pri">Играть</button><button id="mnx" aria-label="Следующий">⏭</button><button id="msh">Перемешать</button><button id="mrp"></button></span></div><div class="f"><span>Громкость музыки</span><input type="range" data-k="mvol" min="0" max="1" step=".05" aria-label="Громкость музыки"></div><div class="f"><span>Музыка по таймеру: играет в фокусе, молчит в перерывах</span><input type="checkbox" data-k="autoMusic" aria-label="Музыка по таймеру"></div></div><div class="card"><ul id="ml"></ul></div><small>Файлы хранятся только на вашем устройстве, в браузере. Фон реагирует на песни из библиотеки так же, как на внешнее аудио. Файлы можно перетащить прямо на эту страницу. Горячая клавиша: M.</small></section>
 <section class="view" id="v-sound"><div class="card"><div class="f"><span>Общая громкость</span><input type="range" data-k="vol" min="0" max="1" step=".05" aria-label="Общая громкость"><button id="mute"></button></div></div><div class="g" id="sg"></div><small>Звуки синтезируются прямо в браузере — без внешних файлов и авторских прав. Фон реагирует на них так же, как на внешнюю музыку.</small></section>
 <section class="view" id="v-set">
 <div class="card"><h3>Таймер</h3><div id="dr"></div><div class="f"><span>Циклов до длинного перерыва</span><input type="number" data-k="cycles" min="1" max="12"></div><div class="f"><span>Автозапуск следующей сессии</span><input type="checkbox" data-k="auto"></div><div class="f"><span>Цель дня, минут</span><input type="number" data-k="goal" min="1" max="1440"></div></div>
@@ -67,7 +68,7 @@ body.na *{transition:none!important;animation:none!important}
 <div id="amb"><b id="ac"></b><div id="at" class="mu"></div><small>Нажмите, чтобы выйти</small></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const D={d:{focus:1500,short:300,long:900},cycles:4,auto:true,goal:120,vol:.7,avol:.6,beep:true,mute:false,accent:'#b6ff3c',vmode:0,sens:1,dim:.35,blur:0,bright:1,speed:1,anim:true,bgp:0};
+const D={d:{focus:1500,short:300,long:900},cycles:4,auto:true,goal:120,vol:.7,avol:.6,beep:true,mute:false,accent:'#b6ff3c',vmode:0,sens:1,dim:.35,blur:0,bright:1,speed:1,anim:true,bgp:0,autoMusic:false,shuffle:false,rep:0,mvol:.8};
 let S;try{S=JSON.parse(localStorage.getItem('ritmo'))}catch(e){}S=S||{};
 S.cfg={...D,...S.cfg};S.cfg.d={...D.d,...S.cfg.d};S.tasks=S.tasks||[];S.hist=S.hist||[];S.lv=S.lv||{};
 let T=S.T||{mode:'focus',running:false,end:0,left:S.cfg.d.focus*1e3,total:S.cfg.d.focus*1e3,cycle:1,task:null};
@@ -105,7 +106,7 @@ function ast(){$('#ast').textContent=ext?'Фон реагирует на под�
 /* ---------- VISUALS ---------- */
 const cv=$('#cv'),x=cv.getContext('2d');let W,H,dpr,tm=0,last=performance.now(),lv={b:0,m:0,h:0,v:0},avg=0,lb=0,beat=false,lr=0,rings=[],P=[];const sp=new Float32Array(64);
 function rs(){dpr=Math.min(devicePixelRatio||1,1.5);W=cv.width=Math.round(innerWidth*dpr);H=cv.height=Math.round(innerHeight*dpr)}addEventListener('resize',rs);rs();
-function analyse(dt){const s=S.cfg.sens;let b,m,h,v;const live=AN&&AC.state==='running'&&(ext||Object.values(SN).some(Boolean));
+function analyse(dt){const s=S.cfg.sens;let b,m,h,v;const live=AN&&AC.state==='running'&&(ext||!au.paused||Object.values(SN).some(Boolean));
 if(live){AN.getByteFrequencyData(data);const av=(a,z)=>{let t=0;for(let i=a;i<z;i++)t+=data[i];return t/(z-a)/255};b=av(1,5);m=av(5,40);h=av(40,160);v=av(1,160);
 for(let i=0;i<64;i++){const a=1+Math.floor(Math.pow(i/64,2)*180),z=a+1+(i>>3);let t=0;for(let j=a;j<z;j++)t+=data[j];sp[i]+=(Math.min(1,t/(z-a)/255*s)-sp[i])*Math.min(1,dt*12)}}
 else{b=.1+.05*Math.sin(tm*1.1);m=.1+.05*Math.sin(tm*.7+1);h=.08+.04*Math.sin(tm*1.7);v=.1;for(let i=0;i<64;i++)sp[i]+=(.1+.08*Math.sin(tm*1.3+i*.3)-sp[i])*.1}
@@ -136,13 +137,13 @@ function preset(i,keep){S.cfg.bgp=i;const v=$('#bgv');v.pause();v.removeAttribut
 function fmt(ms){let s=Math.ceil(ms/1e3);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return[h,m,s].map(n=>String(n).padStart(2,'0')).join(':')}
 const C=2*Math.PI*124;$('#pg').style.strokeDasharray=C;
 function setMode(m){T.mode=m;T.total=T.left=dur(m);T.running=false;save();render()}
-function start(){if(T.running)return;ensureAudio();if(T.left<=0)T.left=T.total;T.end=Date.now()+T.left;T.running=true;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{WL=l}).catch(()=>{})}catch(e){}if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});save();render()}
-function pause(){if(!T.running)return;T.left=Math.max(0,T.end-Date.now());T.running=false;save();render()}
+function start(){if(T.running)return;ensureAudio();if(S.cfg.autoMusic&&T.mode==='focus'&&S.lib.length&&au.paused)cur<0?playI(0):mtog();if(T.left<=0)T.left=T.total;T.end=Date.now()+T.left;T.running=true;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{WL=l}).catch(()=>{})}catch(e){}if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});save();render()}
+function pause(){if(!T.running)return;if(S.cfg.autoMusic&&!au.paused)au.pause();T.left=Math.max(0,T.end-Date.now());T.running=false;save();render()}
 const toggle=()=>T.running?pause():start(),reset=()=>{T.running=false;T.left=T.total=dur(T.mode);save();render()},skip=()=>finish(false);
 function finish(rec){const prev=T.mode;if(rec&&prev==='focus'){S.hist.push({t:Date.now(),s:Math.round(T.total/1e3),task:T.task});const k=S.tasks.find(z=>z.id===T.task);if(k)k.p=(k.p||0)+1}
 if(rec){beep();toast('Сессия завершена: '+LBL[prev]);try{if(window.Notification&&Notification.permission==='granted')new Notification('RITMO',{body:'Завершено: '+LBL[prev]})}catch(e){}}
 if(prev==='focus')T.mode=T.cycle>=S.cfg.cycles?'long':'short';else{T.mode='focus';if(prev==='long')T.cycle=1;else T.cycle++}
-T.total=T.left=dur(T.mode);T.running=false;if(S.cfg.auto&&rec)start();else{save();render()}}
+if(S.cfg.autoMusic&&T.mode!=='focus'&&!au.paused)au.pause();T.total=T.left=dur(T.mode);T.running=false;if(S.cfg.auto&&rec)start();else{save();render()}}
 const today=()=>dk(Date.now()),byDay=()=>{const m={};S.hist.forEach(h=>{const k=dk(h.t);m[k]=(m[k]||0)+h.s});return m};
 const mins=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' ч '+m%60+' мин':m+' мин'};
 function streak(m){const g=S.cfg.goal*60;let n=0,i=(m[today()]||0)>=g?0:1;while(i<3650&&(m[dk(Date.now()-i*864e5)]||0)>=g){n++;i++}return n}
@@ -179,7 +180,7 @@ function rDur(){$('#dr').innerHTML=['focus','short','long'].map(m=>{const s=S.cf
 $('#dr').onchange=e=>{const m=e.target.dataset.m;if(!m)return;const v=$$(`#dr [data-m="${m}"]`).reduce((a,i)=>a+(+i.value||0)*i.dataset.u,0);S.cfg.d[m]=Math.max(1,v);if(T.mode===m&&!T.running)T.total=T.left=dur(m);save();rDur();render()};
 $$('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S.cfg[k]=el.type==='checkbox'?el.checked:+el.value;if(k==='cycles'&&!(S.cfg.cycles>=1))S.cfg.cycles=4;if(k==='goal'&&!(S.cfg.goal>=1))S.cfg.goal=120;save();apply();render()}));
 function apply(){const c=S.cfg;document.documentElement.style.setProperty('--a',c.accent);acc=hex(c.accent);document.body.classList.toggle('na',!c.anim);if(M)M.gain.setTargetAtTime(c.mute?0:c.vol,AC.currentTime,.1);
-$('#media').style.filter=`blur(${c.blur}px) brightness(${c.bright})`;$('#dim').style.background=`rgba(0,0,0,${c.dim})`;$('#bgv').playbackRate=c.speed;$('#mute').textContent=c.mute?'Звук выключен':'Звук включён';
+$('#media').style.filter=`blur(${c.blur}px) brightness(${c.bright})`;$('#dim').style.background=`rgba(0,0,0,${c.dim})`;$('#bgv').playbackRate=c.speed;au.volume=c.mvol;$('#mute').textContent=c.mute?'Звук выключен':'Звук включён';
 $$('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.c===c.accent));$$('#bp button').forEach(b=>b.classList.toggle('on',+b.dataset.i===c.bgp));$$('#vm button').forEach(b=>b.classList.toggle('on',+b.dataset.i===c.vmode))}
 $('#sw').innerHTML=['#b6ff3c','#3cf0ff','#b48cff','#ffb23c'].map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Цвет ${c}"></button>`).join('');
 $('#sw').onclick=e=>{const b=e.target.closest('button');if(b){S.cfg.accent=b.dataset.c;save();apply()}};
@@ -202,8 +203,8 @@ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],
 function imp(t){try{const o=JSON.parse(t);if(o.app!=='ritmo')throw 0;S.cfg={...D,...o.cfg};S.cfg.d={...D.d,...(o.cfg||{}).d};S.tasks=o.tasks||[];S.hist=o.hist||[];T={mode:'focus',running:false,end:0,left:dur('focus'),total:dur('focus'),cycle:1,task:null};save();ui();rTasks();toast('Данные импортированы')}catch(e){toast('Не удалось импортировать: неверный формат данных')}}
 $('#bIm').onclick=()=>imp($('#dt').value);$('#fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp);e.target.value=''};
 /* ---------- NAV / MODES ---------- */
-const NAV=[['timer','Таймер'],['tasks','Задачи'],['stats','Статистика'],['sound','Звуки'],['set','Настройки']];
-function go(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='tasks')rTasks();if(v==='stats')rStats();if(v==='sound')rSound()}
+const NAV=[['timer','Таймер'],['tasks','Задачи'],['stats','Статистика'],['music','Музыка'],['sound','Звуки'],['set','Настройки']];
+function go(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='tasks')rTasks();if(v==='stats')rStats();if(v==='sound')rSound();if(v==='music')rMusic()}
 $('#nav').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 const foc=()=>{document.body.classList.toggle('foc');document.body.classList.remove('amb');go('timer');$('#bF').textContent=document.body.classList.contains('foc')?'Выйти из фокуса':'Фокус'},
 amb=()=>{document.body.classList.toggle('amb');rTime()};
@@ -211,10 +212,30 @@ $('#bF').onclick=foc;$('#bA').onclick=amb;$('#amb').onclick=amb;
 $('#bFs').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('Полноэкранный режим недоступен'))}catch(e){toast('Полноэкранный режим недоступен')}};
 addEventListener('keydown',e=>{const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
 if(e.code==='Space'){if(t.tagName==='BUTTON')return;e.preventDefault();toggle()}else if(k==='r')reset();else if(k==='s')skip();else if(k==='f')foc();else if(k==='a')amb();
-else if(k==='v'){S.cfg.vmode=(S.cfg.vmode+1)%6;save();apply()}else if(k==='escape'){if(document.body.classList.contains('amb'))amb();else if(document.body.classList.contains('foc'))foc()}else if(k>='1'&&k<='5')go(NAV[k-1][0])});
+else if(k==='m')mtog();else if(k==='v'){S.cfg.vmode=(S.cfg.vmode+1)%6;save();apply()}else if(k==='escape'){if(document.body.classList.contains('amb'))amb();else if(document.body.classList.contains('foc'))foc()}else if(k>='1'&&k<='6')go(NAV[k-1][0])});
 function ui(){$$('[data-k]').forEach(el=>{const v=S.cfg[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});rDur();apply();render()}
+/* ---------- MUSIC LIBRARY ---------- */
+S.lib=S.lib||[];const au=new Audio();let cur=-1,ms=false,mu;au.preload='auto';
+const mm=s=>isFinite(s)&&s>0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+const dur0=f=>new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(f);a.preload='metadata';a.onloadedmetadata=()=>{r(a.duration);URL.revokeObjectURL(u)};a.onerror=()=>{r(0);URL.revokeObjectURL(u)};a.src=u});
+function mnode(){if(!ensureAudio())return false;if(!ms){AC.createMediaElementSource(au).connect(M);ms=true}return true}
+async function playI(i){if(!S.lib[i]||!mnode())return;try{const b=await idb('get','tr:'+S.lib[i].id);if(!b)throw 0;if(mu)URL.revokeObjectURL(mu);mu=URL.createObjectURL(b);au.src=mu;cur=i;await au.play();try{navigator.mediaSession.metadata=new MediaMetadata({title:S.lib[i].name,artist:'RITMO'})}catch(e){}}catch(e){toast('Не удалось воспроизвести трек')}rMusic()}
+function mtog(){if(cur<0)return S.lib.length?playI(0):toast('Сначала добавьте песни в библиотеку');if(!mnode())return;au.paused?au.play().catch(()=>toast('Не удалось воспроизвести трек')):au.pause()}
+function nextI(d){const n=S.lib.length;if(!n)return;let i=(cur+d+n)%n;if(S.cfg.shuffle&&n>1)do i=Math.floor(Math.random()*n);while(i===cur);playI(i)}
+au.onended=()=>{if(S.cfg.rep===2)playI(cur);else if(S.cfg.rep===1||S.cfg.shuffle||cur<S.lib.length-1)nextI(1);else rMusic()};
+au.onplay=au.onpause=()=>rMusic();
+au.ontimeupdate=()=>{if(isFinite(au.duration)){$('#msk').max=au.duration;$('#msk').value=au.currentTime;$('#mtm').textContent=mm(au.currentTime)+' / '+mm(au.duration)}};
+function rMusic(){const pl=cur>=0&&!au.paused;$('#ml').innerHTML=S.lib.map((t,i)=>`<li class="f" data-i="${i}"><button data-a="p" class="${i===cur&&pl?'on':''}" style="flex:1;text-align:left;border-radius:14px">${i===cur&&pl?'▶ ':''}${esc(t.name)}</button><small>${mm(t.d)}</small><button data-a="d" aria-label="Удалить">✕</button></li>`).join('')||'<p class="mu">Библиотека пуста — загрузите свои песни.</p>';
+$('#mp').textContent=au.paused?'Играть':'Пауза';$('#mnp').textContent=cur>=0?S.lib[cur].name:'Ничего не играет';$('#msh').classList.toggle('on',!!S.cfg.shuffle);$('#mrp').textContent=['Повтор: выкл','Повтор: все','Повтор: трек'][S.cfg.rep];$('#np').textContent=pl?'♪ '+S.lib[cur].name:''}
+async function addTr(files){let n=0;for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name)){toast('Это не аудиофайл: '+f.name);continue}const id=Date.now()+'_'+n;try{await idb('put','tr:'+id,f)}catch(e){toast('Не удалось сохранить «'+f.name+'»: мало места или хранилище недоступно');continue}n++;S.lib.push({id,name:f.name.replace(/\.[^.]+$/,''),d:await dur0(f)})}save();rMusic();if(n)toast('Добавлено песен: '+n)}
+$('#fm').onchange=e=>{addTr([...e.target.files]);e.target.value=''};
+$('#v-music').ondragover=e=>e.preventDefault();$('#v-music').ondrop=e=>{e.preventDefault();addTr([...e.dataTransfer.files])};
+$('#ml').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('li').dataset.i;if(b.dataset.a==='p'){i===cur?mtog():playI(i)}else{idb('del','tr:'+S.lib[i].id).catch(()=>{});if(i===cur){au.pause();au.removeAttribute('src');cur=-1}else if(i<cur)cur--;S.lib.splice(i,1);save();rMusic()}};
+$('#mp').onclick=mtog;$('#mpr').onclick=()=>nextI(-1);$('#mnx').onclick=()=>nextI(1);$('#msk').oninput=e=>{au.currentTime=+e.target.value};
+$('#msh').onclick=()=>{S.cfg.shuffle=!S.cfg.shuffle;save();rMusic()};$('#mrp').onclick=()=>{S.cfg.rep=(S.cfg.rep+1)%3;save();rMusic()};
+try{const ma=navigator.mediaSession;ma.setActionHandler('play',mtog);ma.setActionHandler('pause',mtog);ma.setActionHandler('nexttrack',()=>nextI(1));ma.setActionHandler('previoustrack',()=>nextI(-1))}catch(e){}
 /* ---------- INIT ---------- */
-ui();ast();rSound();go('timer');
+ui();ast();rSound();rMusic();go('timer');
 if(S.cfg.bgp>=0)preset(S.cfg.bgp,true);else idb('get','bg').then(f=>{f?showBg(f):preset(0)}).catch(()=>preset(0));
 requestAnimationFrame(loop);
 </script></body></html>
